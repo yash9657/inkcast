@@ -915,11 +915,13 @@
     if (!reveal || lp >= 1) {
       edge = part.width;
     } else if (lp <= 0) {
-      edge = -part.padX;
+      edge = -2 * part.padX;
     } else {
       edge = wordEdge(part, lp);
     }
-    part.rect.setAttribute('width', f(Math.max(0, edge + part.padX)));
+    // The rect starts padX left of the text, so it takes one padX to reach `edge`
+    // and a second to clear the last glyph, whose ink can overhang its advance.
+    part.rect.setAttribute('width', f(Math.max(0, edge + 2 * part.padX)));
   }
 
   function wordEdge(part, lp) {
