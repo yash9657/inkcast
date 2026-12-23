@@ -543,6 +543,51 @@ test('a hold keeps the visual on screen through the silence', { skip: SKIP }, as
   }
 });
 
+test('a line is hidden before it is written and unclipped once it is', { skip: SKIP }, async () => {
+  const browser = await launchChromium();
+  try {
+    await withPage(browser, async (page) => {
+      const lines = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<SVGTextElement>('text[clip-path]')].map((el) => {
+            const id = /#([^")]+)/.exec(el.getAttribute('clip-path') ?? '')?.[1] ?? '';
+            const rect = document.getElementById(id)?.querySelector('rect');
+            const x = Number(rect?.getAttribute('x'));
+            const width = Number(rect?.getAttribute('width'));
+            const advance = el.getComputedTextLength();
+            const ax = Number(el.getAttribute('x'));
+            const anchor = el.getAttribute('text-anchor');
+            const left =
+              anchor === 'middle' ? ax - advance / 2 : anchor === 'end' ? ax - advance : ax;
+            return { width, before: left - x, after: x + width - (left + advance) };
+          }),
+        );
+
+      await seekPage(page, 0);
+      assert.ok(
+        (await lines()).some((line) => line.width === 0),
+        'an unwritten line must show nothing',
+      );
+      assert.ok(
+        (await lines()).every((line) => line.width === 0 || line.width > line.before),
+        'an unwritten line must not leave a sliver of its first letter',
+      );
+
+      await seekPage(page, plan.duration);
+      const done = (await lines()).filter((line) => line.width > 0);
+      assert.ok(done.length > 0);
+      for (const line of done) {
+        assert.ok(
+          line.after > line.before * 0.9,
+          `the last glyph needs the same margin as the first: ${JSON.stringify(line)}`,
+        );
+      }
+    });
+  } finally {
+    await browser.close();
+  }
+});
+
 test('long copy wraps by measurement and never loses a word', { skip: SKIP }, async () => {
   const browser = await launchChromium();
   try {

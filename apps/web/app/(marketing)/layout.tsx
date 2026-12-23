@@ -1,19 +1,9 @@
-import * as React from 'react';
+import type { Viewport } from 'next';
+import { SiteShell } from '@/components/site';
 
-import { MarketingHeader } from '@/components/marketing';
-import { SiteFooter } from '@/components/site-footer';
+/** The public site is a whiteboard in both themes, so the browser chrome is white too. */
+export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light' };
 
-/**
- * The marketing shell: header, main, footer. `id="main"` is the skip link's target.
- */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-svh flex-col">
-      <MarketingHeader />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
-      <SiteFooter />
-    </div>
-  );
+  return <SiteShell>{children}</SiteShell>;
 }

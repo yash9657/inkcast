@@ -1,27 +1,30 @@
 'use client';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui';
+
+/**
+ * On demand for the same reason as `not-found.tsx`. A failed download is one of the ways
+ * to end up here, so if the page itself cannot be fetched there is a plain one in hand.
+ */
+const Broken = dynamic(() => import('@/components/site/stops/broken').catch(() => Plain));
+
+function Plain({ reset }: { reset: () => void }) {
+  return (
+    <main id="main" className="container-page py-16">
+      <h1 className="display-md">This page stopped part-way.</h1>
+      <p className="mt-4 mb-8 max-w-md">
+        Something went wrong while it was loading. Nothing you made has been lost.
+      </p>
+      <Button onClick={reset}>Try again</Button>
+    </main>
+  );
+}
+
 export default function ErrorPage({
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return (
-    <main
-      id="main"
-      className="container-page flex min-h-[70svh] flex-col items-center justify-center py-16 text-center"
-    >
-      <h1 className="display-md max-w-lg">Something went wrong on this page</h1>
-      <p className="mt-4 max-w-md text-muted-foreground">
-        Nothing you made has been lost. Try loading it again, or open your library.
-      </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Button onClick={reset}>Try again</Button>
-        <Button variant="secondary" render={<Link href="/library" />}>
-          Open library
-        </Button>
-      </div>
-    </main>
-  );
+  return <Broken reset={reset} />;
 }

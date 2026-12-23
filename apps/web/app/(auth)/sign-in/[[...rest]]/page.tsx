@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { clerkConfigured } from '@/app/api/_lib/clerk';
+import { SplitPage } from '@/components/site';
+import board from '@/components/site/drawings/paused.json';
 
 import { CLERK_APPEARANCE } from '../../clerk-appearance';
 
@@ -52,5 +54,18 @@ export default async function SignInPage() {
   if (!clerkConfigured(process.env)) notFound();
 
   const { SignIn } = await import('@clerk/nextjs');
-  return <SignIn appearance={CLERK_APPEARANCE} />;
+  return (
+    <SplitPage
+      title="Your films are where you left them."
+      board={board}
+      name="paused"
+      label="Marker drawing: a film paused at 1 minute 10, with its second circle half drawn, and a note: you left it here."
+      wideOnly
+    >
+      <p>Films, drafts and provider keys are kept with your account.</p>
+      <div className="site-account">
+        <SignIn appearance={CLERK_APPEARANCE} />
+      </div>
+    </SplitPage>
+  );
 }

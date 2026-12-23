@@ -21,6 +21,17 @@ ffmpeg -ss 78.64 -i projects/gps-review-v4-20261012/out.mp4 \
   -frames:v 1 -q:v 2 apps/web/public/showcase/gps-v4-poster.jpg
 ```
 
+The landing page uses a second still, `gps-v4-four-unknowns.webp`: the frame at
+**102 seconds**, 1600 px wide. The page's last drawing (`lesson-4` in
+`packages/render/scripts/export-site-drawings.mts`) is laid out over that frame, so the
+drawing can wipe into it. The film itself is unchanged.
+
+```sh
+ffmpeg -ss 102 -i apps/web/public/showcase/gps-v4.mp4 -frames:v 1 \
+  -vf scale=1600:-1 -c:v libwebp -quality 82 \
+  apps/web/public/showcase/gps-v4-four-unknowns.webp
+```
+
 The native player is user-initiated, supports inline playback and captions, and
 uses `preload="none"` so landing-page visitors need not download the film before
 pressing play. The approved media ships as static files with both hosted and

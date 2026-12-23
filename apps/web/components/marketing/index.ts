@@ -1,12 +1,9 @@
 /**
- * The marketing surface's public API. `app/(marketing)/page.tsx` renders
- * `Landing`; the layout renders `MarketingHeader`. The October 2026 revamp
- * folded the old per-section components into `landing.tsx` and deleted them.
+ * What the studio, sign-in and share pages still take from here: the tile logo, and
+ * the links and facts in `site-config.ts`. The public pages live in `components/site`.
  */
 
-export { Landing } from './landing';
 export { Logo, LogoMark } from './logo';
-export { MarketingHeader } from './marketing-header';
 export {
   LICENCE,
   repoPath,

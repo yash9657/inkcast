@@ -9,7 +9,7 @@ They are committed to the repo rather than downloaded on demand because
 `docs/CONTRACT.md` requires the project to work with **zero network**. A build
 that phones fonts.gstatic.com is a build that fails on a plane.
 
-Three roles, three directories: `ui/` is the studio's chrome, `hand/` is the handwriting
+Four roles, four directories: `ui/` is the studio's chrome, `site/` is the public site, `hand/` is the handwriting
 inside the video, and `code/` is the monospace the code lane sets listings in.
 
 ## `ui/` — chrome (the web app)
@@ -56,6 +56,17 @@ lost for a structural reason rather than a taste one: it was usable only at
 48px and up, which forced every heading between 20px and 38px into the body
 face and left the system without a real heading voice. `git show
 13c7fe8:assets/fonts/ui/` has the files if any of that turns out to be wrong.
+
+## `site/` — the public site (landing and other pages in `SiteShell`)
+
+Latin-subset variable `woff2`, loaded by `apps/web/lib/site-fonts.ts`. Copied from
+`@fontsource-variable/familjen-grotesk` and `@fontsource-variable/atkinson-hyperlegible-next`
+5.3.1 (`files/*-latin-wght-normal.woff2`); each package's `LICENSE` is the OFL text here.
+
+| File                                      | Family                                   | Role               | Size  |
+| ----------------------------------------- | ---------------------------------------- | ------------------ | ----- |
+| `FamiljenGrotesk-Variable.woff2`          | Familjen Grotesk, wght 400–700           | headings, wordmark | 19 KB |
+| `AtkinsonHyperlegibleNext-Variable.woff2` | Atkinson Hyperlegible Next, wght 200–800 | everything else    | 34 KB |
 
 ## `hand/` — content (inside the rendered video)
 

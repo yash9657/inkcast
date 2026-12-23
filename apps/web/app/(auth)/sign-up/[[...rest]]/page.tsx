@@ -1,7 +1,10 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 
 import { clerkConfigured } from '@/app/api/_lib/clerk';
+import { SplitPage } from '@/components/site';
+import board from '@/components/site/drawings/blank.json';
 
 import { CLERK_APPEARANCE } from '../../clerk-appearance';
 
@@ -32,5 +35,21 @@ export default async function SignUpPage() {
   if (!clerkConfigured(process.env)) notFound();
 
   const { SignUp } = await import('@clerk/nextjs');
-  return <SignUp appearance={CLERK_APPEARANCE} />;
+  return (
+    <SplitPage
+      title="Make an account, then your first film."
+      board={board}
+      name="blank"
+      label="Marker drawing: a film at zero seconds. It asks what makes the tide come in, and so far only the sea is drawn."
+      wideOnly
+    >
+      <p>
+        If you typed a question, it is kept while you sign up. To skip the account,{' '}
+        <Link href="/#self-host">run Inkcast yourself</Link>.
+      </p>
+      <div className="site-account">
+        <SignUp appearance={CLERK_APPEARANCE} />
+      </div>
+    </SplitPage>
+  );
 }

@@ -1,0 +1,1499 @@
+/*
+ * The public site: "Worked Example". See docs/DESIGN.md, part 2.
+ *
+ * Everything is scoped to `.site`, which `SiteShell` puts on the page. The studio keeps
+ * the system in globals.css and never loads this file.
+ *
+ * It is a whiteboard, so there is one theme: white, whatever the visitor's setting.
+ * The semantic tokens are re-pointed here, so `components/ui` primitives follow.
+ *
+ * Layered on purpose: Tailwind utilities still win over anything below.
+ */
+
+@layer base {
+  .site {
+    /* Ink on a whiteboard. Each marker colour keeps one meaning everywhere. */
+    --site-ink: #14213d; /* objects, text                       16.0:1 on white */
+    --site-blue: #1f4fe0; /* signals, position, actions            6.5:1 */
+    --site-red: #d7263d; /* what to notice                         5.0:1 */
+    --site-green: #0b7a4b; /* landscape, success                   5.4:1 */
+    --site-mute: #56627b; /* secondary text      6.2:1 on white, 5.5:1 on board */
+    --site-board: #eef2f6;
+    --site-gutter: max(5vw, 1.125rem);
+
+    --draw-ink: var(--site-ink);
+    --draw-blue: var(--site-blue);
+    --draw-red: var(--site-red);
+    --draw-green: var(--site-green);
+    --draw-mute: var(--site-mute);
+
+    --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
+
+    /* Shared semantic roles, re-pointed. Repeats the full set so `.dark` cannot leak in. */
+    --background: #fff;
+    --foreground: var(--site-ink);
+    --card: #fff;
+    --card-foreground: var(--site-ink);
+    --popover: #fff;
+    --popover-foreground: var(--site-ink);
+    --muted: var(--site-board);
+    --muted-foreground: var(--site-mute);
+    --border: #c5cedb;
+    --border-subtle: #dde4ec;
+    --input: #7a869c;
+    --track: #dde4ec;
+    --primary: var(--site-blue);
+    --primary-foreground: #fff;
+    --secondary: var(--site-board);
+    --secondary-foreground: var(--site-ink);
+    --accent: #dde4ec;
+    --accent-foreground: var(--site-ink);
+    --accent-strong: var(--site-blue);
+    --accent-soft: #e4eafc;
+    --accent-border: var(--site-blue);
+    --ring: var(--site-blue);
+    --link: var(--site-ink);
+    --destructive: var(--site-red);
+    --destructive-foreground: #fff;
+    --success: var(--site-green);
+    --success-foreground: #fff;
+    --warning: #9a5b00;
+    --warning-foreground: #fff;
+    --info: var(--site-blue);
+    --paper: #fff;
+    --ink: var(--site-ink);
+    --mark-tile: var(--site-ink);
+    --mark-stroke: #fff;
+    --mark-play: #fff;
+
+    /* globals.css reads these resolved at :root, where `.dark` may apply. */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-ring: var(--ring);
+
+    /* Nearly square corners. Pills belong to the studio. */
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 3px;
+    --radius-xl: 3px;
+    --radius-2xl: 3px;
+    --radius-3xl: 3px;
+    --radius-pill: 3px;
+
+    color-scheme: light;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow-x: clip;
+    background: #fff;
+    color: var(--site-ink);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    font-feature-settings: normal;
+  }
+  html:has(.site) {
+    color-scheme: light !important;
+  }
+  body:has(.site) {
+    background: #fff;
+  }
+  .site ::selection {
+    background: #cfdafb;
+    color: var(--site-ink);
+  }
+  .site main {
+    flex: 1;
+  }
+  .site :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+  }
+  .site a {
+    text-underline-offset: 0.2em;
+  }
+  .site :is(a, button, input, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--site-blue);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* ── Shared pieces ──────────────────────────────────────────────────── */
+
+  .site-gutter {
+    padding-inline: var(--site-gutter);
+  }
+  .site .site-title {
+    font-size: clamp(2.75rem, 1.4rem + 5vw, 5.5rem);
+    line-height: 0.97;
+  }
+  .site .site-heading {
+    max-width: 17em;
+    font-size: clamp(2rem, 1.35rem + 2.5vw, 3.375rem);
+  }
+  .site .site-lede {
+    max-width: 38em;
+    margin-top: 1.25rem;
+  }
+  .site [data-slot='button'] {
+    --font-weight-medium: 700;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+  .site [data-slot='button']:hover {
+    background-image: linear-gradient(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16));
+  }
+
+  .site-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    height: 4.75rem;
+    padding-inline: var(--site-gutter);
+    font-size: 1.0625rem;
+  }
+  .site-header a,
+  .site-menu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: none;
+  }
+  .site-header a:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+  .site-logo {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .site-nav {
+    display: flex;
+    gap: 1.75rem;
+  }
+  .site-header-studio {
+    font-weight: 700;
+  }
+  .site-menu {
+    display: none;
+    justify-content: flex-end;
+    min-width: 3.25rem;
+    cursor: pointer;
+  }
+
+  .site-prompt {
+    max-width: 35rem;
+  }
+  .site-prompt label {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .site-prompt > div {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.875rem;
+  }
+  .site-prompt input {
+    flex: 1;
+    min-width: 0;
+    height: 3.25rem;
+    border-bottom: 3px solid var(--site-ink);
+    background: none;
+    font-size: 1.375rem;
+  }
+  .site-prompt input:focus-visible {
+    outline: none;
+    border-color: var(--site-blue);
+    box-shadow: 0 3px 0 var(--site-blue);
+  }
+  .site-prompt-problem {
+    margin-top: 0.625rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--site-red);
+  }
+  .site-prompt-problem:empty {
+    display: none;
+  }
+  .site-prompt-note {
+    margin-top: 0.875rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--site-mute);
+  }
+  .site-prompt [data-slot='button'] {
+    height: 3.25rem;
+    font-size: 1.125rem;
+  }
+
+  .site-film {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--film-shape);
+    background: var(--film-board, #14304a);
+  }
+  .site-film :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .site-film [hidden] {
+    display: none;
+  }
+  .site-film-play {
+    position: absolute;
+    bottom: clamp(0.75rem, 2vw, 1.75rem);
+    left: clamp(0.75rem, 2vw, 1.75rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding-inline: 1.25rem;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--site-ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .site-film-play:hover {
+    background: var(--site-board);
+  }
+  .site .site-film-play:focus-visible {
+    outline-color: #fff;
+  }
+  /* The still is too small, or too full, to share with a button. */
+  .site-film[data-button='below'] {
+    aspect-ratio: auto;
+  }
+  .site-film[data-button='below'] :is(img, video) {
+    height: auto;
+    aspect-ratio: var(--film-shape);
+  }
+  .site-film[data-button='below'] .site-film-play {
+    position: static;
+    margin-top: 1.25rem;
+  }
+  .site-film-error {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    font-size: 1rem;
+  }
+  .site-film[data-button='below'] .site-film-error {
+    position: static;
+    padding: 0.75rem 0 0;
+    background: none;
+  }
+  .site-film-error a {
+    text-decoration-line: underline;
+  }
+
+  /* ── Drawings ───────────────────────────────────────────────────────── */
+
+  .site-drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .site-drawing text {
+    font-family: var(--font-hand);
+    font-size: calc(var(--size) * var(--draw-text, 1));
+    font-weight: 500;
+  }
+  .site-pen {
+    visibility: hidden;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────────────────── */
+
+  .site-footer {
+    padding-bottom: 3rem;
+    overflow-x: clip;
+  }
+  .site-signoff {
+    position: relative;
+    container-type: inline-size;
+  }
+  /* Two lines, one per shape of screen. The credit is sized with the drawing, so the
+     underline always lands under it. */
+  .site-signoff svg:nth-of-type(2) {
+    display: none;
+  }
+  .site-signoff p {
+    position: absolute;
+    right: 5cqw;
+    bottom: 5cqw;
+    font-family: var(--font-display);
+    font-size: 5.9cqw;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .site-colophon {
+    display: grid;
+    grid-template-columns: 1.5fr 1.1fr 1fr 1fr;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    font-size: 1rem;
+  }
+  .site-colophon h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .site-colophon p {
+    max-width: 24em;
+  }
+  .site-colophon a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: underline;
+  }
+  .site-colophon a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .site-ink-key li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.25rem;
+  }
+  .site-ink-key li::before {
+    content: '';
+    flex: none;
+    width: 2.25rem;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--site-ink);
+  }
+  .site-ink-key li[data-ink='blue']::before {
+    background: var(--site-blue);
+  }
+  .site-ink-key li[data-ink='red']::before {
+    background: var(--site-red);
+  }
+
+  /* ── Landing: hero ──────────────────────────────────────────────────── */
+
+  .lp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    min-height: min(100svh, 60rem);
+    margin-top: -4.75rem;
+  }
+  .lp-hero-text {
+    align-self: center;
+    padding: 6.5rem 3.5vw 3rem var(--site-gutter);
+  }
+  .site .lp-hero h1 {
+    font-size: clamp(2.875rem, 1.2rem + 5.2vw, 6.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .lp-hero-text > p:not(.lp-hero-note) {
+    max-width: 31em;
+    margin-block: 1.75rem 2rem;
+    font-size: 1.1875rem;
+  }
+  .lp-hero-note {
+    max-width: 35rem;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--site-mute);
+  }
+  .lp-hero-note a {
+    color: var(--site-ink);
+    text-decoration-line: underline;
+    white-space: nowrap;
+  }
+  .lp-hero-board {
+    position: relative;
+    overflow: clip;
+    background: var(--site-board);
+  }
+  .lp-hero-board svg {
+    position: absolute;
+    bottom: 0;
+    left: 3%;
+    width: 106%;
+    height: calc(100% - 5.5rem);
+  }
+  .site-redraw {
+    display: none;
+    position: absolute;
+    right: 1.125rem;
+    bottom: 1.125rem;
+    height: 44px;
+    padding-inline: 1rem;
+    border-radius: 3px;
+    background: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .site-redraw:hover {
+    text-decoration-line: underline;
+  }
+
+  /* ── Landing: the lesson, stacked. This is the whole experience on phones,
+        with reduced motion, and without scroll timelines. ─────────────────── */
+
+  @media (min-width: 1024px) {
+    .lp-step {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 62vw;
+      gap: 4vw;
+      align-items: center;
+    }
+    .lp-step .lp-step-text {
+      padding-right: 0;
+    }
+    .lp-step .lp-board {
+      margin-top: 0;
+    }
+  }
+
+  .lp-lesson-intro {
+    padding-top: clamp(4.5rem, 9vw, 8rem);
+  }
+  .lp-cue-scroll {
+    display: none;
+  }
+  .lp-run {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  .lp-stage {
+    display: none;
+  }
+  .lp-step-text {
+    max-width: 44rem;
+    padding-inline: var(--site-gutter);
+  }
+  .site .lp-step-text h3 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  }
+  .lp-small {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    color: var(--site-mute);
+  }
+  .lp-board {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin-top: 1.5rem;
+    overflow: clip;
+    background: var(--site-board);
+  }
+  .lp-board > svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .lp-ask {
+    padding-block: 0 clamp(4.5rem, 8vw, 7rem);
+  }
+  .lp-ask .site-prompt {
+    margin-top: 2rem;
+  }
+
+  /* ── Landing: source beside script ──────────────────────────────────── */
+
+  .lp-source {
+    padding-block: clamp(4.5rem, 8vw, 7rem);
+    background: var(--site-board);
+  }
+  .lp-pairs {
+    max-width: 82rem;
+    margin-top: 3rem;
+  }
+  .lp-pairs-head,
+  .lp-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) clamp(3rem, 9vw, 8.75rem) minmax(0, 9fr);
+    align-items: center;
+  }
+  .lp-pairs-head {
+    padding-bottom: 0.75rem;
+    font-weight: 700;
+  }
+  .lp-pairs-head span:last-child {
+    grid-column: 3;
+  }
+  /* One continuous page: the passages follow each other as they do in the file. */
+  .lp-sheet {
+    height: 100%;
+    padding: 1.25rem clamp(1.25rem, 3vw, 2.75rem);
+    background: #fff;
+    font-size: 1.0625rem;
+    color: var(--site-mute);
+  }
+  .lp-pair:nth-child(2) .lp-sheet {
+    padding-top: 2.5rem;
+  }
+  .lp-pair:last-child .lp-sheet {
+    padding-bottom: 2.75rem;
+  }
+  .site .lp-sheet h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    color: var(--site-ink);
+  }
+  .lp-sheet mark {
+    background: none;
+    color: var(--site-ink);
+    text-decoration: underline 3px var(--site-blue);
+    text-underline-offset: 0.22em;
+    text-decoration-skip-ink: none;
+  }
+  .lp-pair svg {
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--site-blue);
+    stroke-linecap: round;
+    stroke-width: 3.5;
+  }
+  .lp-pair blockquote {
+    padding-block: 1.125rem;
+    padding-left: 0.75rem;
+  }
+  .lp-pair blockquote p {
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.4;
+  }
+  .lp-pair blockquote footer {
+    margin-top: 0.375rem;
+    font-size: 1rem;
+    color: var(--site-mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .lp-source-link {
+    margin-top: 1.5rem;
+  }
+  .lp-source-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: underline;
+  }
+
+  /* ── Landing: formats ───────────────────────────────────────────────── */
+
+  .lp-formats {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+  .lp-shapes {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.5vw;
+    margin-top: 3.25rem;
+  }
+  .lp-shapes li {
+    flex: 60 1 0;
+    min-width: 0;
+  }
+  .lp-shapes li:nth-child(2) {
+    flex-grow: 19;
+  }
+  .lp-shapes li:nth-child(3) {
+    flex-grow: 25;
+  }
+  .lp-shapes a {
+    display: block;
+    line-height: 1.35;
+    text-decoration-line: none;
+  }
+  .lp-shapes a:hover span {
+    text-decoration-line: underline;
+  }
+  .lp-shapes svg {
+    margin-bottom: 0.875rem;
+    background: var(--site-board);
+  }
+  .lp-shapes strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  /* Board and ink colours of styles/chalk.json and styles/blueprint.json. */
+  .lp-shapes [data-pen='chalk'] {
+    --draw-ink: #f2efe6;
+    --draw-blue: #7fc4ff;
+    --draw-red: #ffb37f;
+  }
+  .lp-shapes [data-pen='chalk'] svg {
+    background: #1b232e;
+  }
+  .lp-shapes [data-pen='blueprint'] {
+    --draw-ink: #eef4f8;
+    --draw-blue: #53c8e8;
+    --draw-red: #ff8a3d;
+  }
+  .lp-shapes [data-pen='blueprint'] svg {
+    background: #14304a;
+  }
+
+  /* ── Landing: run it, and its limits ────────────────────────────────── */
+
+  .lp-own {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lp-own > div {
+    padding: clamp(4rem, 7vw, 6.5rem) var(--site-gutter);
+  }
+  .lp-own-run {
+    background: var(--site-ink);
+    color: #fff;
+  }
+  .lp-own-run pre {
+    margin-block: 1.75rem 1.5rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+  .site .lp-own-run pre:focus-visible {
+    outline-color: #fff;
+  }
+  .lp-own-run p {
+    max-width: 31em;
+  }
+  .lp-own-limits dl {
+    margin-top: 1.75rem;
+  }
+  .lp-own-limits dl > div + div {
+    margin-top: 1.375rem;
+  }
+  .lp-own-limits dt {
+    font-weight: 700;
+    color: var(--site-red);
+  }
+
+  /* ── Examples ───────────────────────────────────────────────────────── */
+
+  /* The six films as small boards, all one height, so the shapes compare honestly. */
+  .ex-top {
+    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+  }
+  .ex-index {
+    display: flex;
+    gap: 1.25vw;
+    margin-top: clamp(2.25rem, 4vw, 3.75rem);
+  }
+  .ex-index li {
+    flex: var(--ratio) 1 0;
+    min-width: 0;
+  }
+  .ex-index a {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+    text-decoration-line: none;
+  }
+  .ex-index svg {
+    margin-bottom: 0.75rem;
+    background: var(--site-board);
+  }
+  .ex-index strong {
+    display: block;
+    font-weight: 700;
+  }
+  .ex-index a:hover strong {
+    text-decoration-line: underline;
+  }
+  .ex-index a > span {
+    color: var(--site-mute);
+  }
+  .ex-index [data-pen='chalk'] svg {
+    background: #1b232e;
+  }
+  .ex-index [data-pen='blueprint'] svg {
+    background: #14304a;
+  }
+  .ex-index [data-pen='chalk'] svg {
+    --draw-ink: #f2efe6;
+    --draw-blue: #7fc4ff;
+    --draw-red: #ffb37f;
+    --draw-mute: #97a1ae;
+  }
+  .ex-index [data-pen='blueprint'] svg {
+    --draw-ink: #eef4f8;
+    --draw-blue: #53c8e8;
+    --draw-red: #ff8a3d;
+  }
+
+  /* Each film's section is painted the colour of its own board, measured from the
+     video, so the frame has no edge and the drawing sits on the page. */
+  .ex-film {
+    --film-board: #fdfbf9;
+    --ex-mute: var(--site-mute);
+    background: var(--film-board);
+    scroll-margin-top: 1rem;
+  }
+  .ex-film[data-pen='chalk'],
+  .ex-film[data-pen='blueprint'] {
+    --film-board: #1b232e;
+    --ex-mute: #b9c3d0;
+    color: #fff;
+  }
+  .ex-film[data-pen='blueprint'] {
+    --film-board: #15304b;
+  }
+  .ex-text {
+    padding-inline: var(--site-gutter);
+  }
+  .site .ex-text h2 {
+    font-size: clamp(1.875rem, 1.3rem + 1.7vw, 2.75rem);
+  }
+  .ex-text > p {
+    max-width: 30em;
+    margin-top: 1rem;
+  }
+  .ex-facts {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .ex-facts > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.3125rem;
+  }
+  .ex-facts dt {
+    color: var(--ex-mute);
+  }
+  .ex-more {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+  }
+  .ex-more summary,
+  .ex-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .ex-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .ex-more :is(summary, a):hover {
+    text-decoration-thickness: 2px;
+  }
+  .ex-more details p {
+    max-width: 36em;
+    padding-block: 0.25rem 1rem;
+    line-height: 1.6;
+  }
+  .ex-film .site-film-play {
+    background: var(--site-blue);
+    color: #fff;
+  }
+  .ex-film .site-film-play:hover {
+    background: #1941b8;
+  }
+  .site .ex-film .site-film-play:focus-visible {
+    outline-color: var(--site-blue);
+  }
+  .ex-film:is([data-pen='chalk'], [data-pen='blueprint']) .site-film-play {
+    background: #fff;
+    color: var(--site-ink);
+  }
+  .site .ex-film:is([data-pen='chalk'], [data-pen='blueprint']) :focus-visible {
+    outline-color: #fff;
+  }
+
+  .ex-written {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .ex-written > div {
+    display: grid;
+    gap: 1.25rem 4vw;
+    margin-top: 1.5rem;
+  }
+  .ex-written p {
+    max-width: 34em;
+  }
+  .ex-written a {
+    text-decoration-line: underline;
+  }
+  .ex-ask {
+    padding-block: clamp(4rem, 8vw, 7rem) clamp(1rem, 3vw, 2.5rem);
+  }
+  .ex-ask .site-prompt {
+    margin-top: 2rem;
+  }
+  .ex-ask > p {
+    max-width: 38em;
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    color: var(--site-mute);
+  }
+
+  @media (min-width: 800px) {
+    .ex-written > div {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Same height side by side: one tall, one square. */
+    .ex-pair {
+      --ex-tall: clamp(30rem, 50vw, 46rem);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .ex-pair .ex-film {
+      padding: clamp(3rem, 6vw, 5.5rem) var(--site-gutter);
+    }
+    .ex-pair .ex-film[data-shape='9:16'] .site-film {
+      width: calc(var(--ex-tall) * 9 / 16);
+    }
+    .ex-pair .ex-film[data-shape='9:16'] .ex-text {
+      max-width: 23rem;
+    }
+    .ex-pair .ex-film[data-shape='1:1'] .site-film {
+      width: min(100%, var(--ex-tall));
+    }
+    .ex-pair .ex-text,
+    .ex-stagger .ex-text {
+      padding: 2rem 0 0;
+    }
+    /* Two wide films on one sheet of paper, the second hung lower. */
+    .ex-stagger {
+      display: grid;
+      grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+      gap: 4vw;
+      padding: clamp(3rem, 6vw, 5.5rem) var(--site-gutter);
+      background: #fdfbf9;
+    }
+    .ex-stagger .ex-film:last-child {
+      padding-top: clamp(6rem, 17vw, 16rem);
+    }
+  }
+  @media (min-width: 1100px) {
+    .ex-wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64vw;
+      align-items: center;
+      padding-block: clamp(3rem, 5vw, 5rem);
+    }
+    .ex-wide .ex-text {
+      order: -1;
+      padding-right: 3.5vw;
+    }
+    .ex-wide[data-side='left'] {
+      grid-template-columns: 64vw minmax(0, 1fr);
+    }
+    .ex-wide[data-side='left'] .ex-text {
+      order: 1;
+      padding: 0 var(--site-gutter) 0 3.5vw;
+    }
+    .ex-wide[data-side='left'] .site-film-play {
+      margin-left: var(--site-gutter);
+    }
+  }
+  @media (max-width: 1099px) {
+    .ex-wide {
+      padding-block: 0 3rem;
+    }
+    .ex-wide .ex-text {
+      padding-top: 2rem;
+    }
+    .ex-wide .site-film-play {
+      margin-left: var(--site-gutter);
+    }
+  }
+
+  /* ── One message beside one drawing: sign-in, 404, error ────────────── */
+
+  .site-split {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    min-height: 100svh;
+    margin-top: -4.75rem;
+  }
+  .site-split-text {
+    align-self: center;
+    padding: 6.5rem 4vw 3.5rem var(--site-gutter);
+  }
+  .site .site-split h1 {
+    max-width: 11em;
+    font-size: clamp(2.5rem, 1.2rem + 3.6vw, 4.5rem);
+    line-height: 0.98;
+  }
+  /* The form is the point here, so the title gives it room. */
+  .site .site-split[data-board='wide-only'] h1 {
+    max-width: 13em;
+    font-size: clamp(2.25rem, 1.4rem + 1.9vw, 3.25rem);
+  }
+  .site-split-text > p {
+    max-width: 29em;
+    margin-top: 1.5rem;
+  }
+  .site-split-text a:not([data-slot], [class*='cl-']) {
+    text-decoration-line: underline;
+  }
+  .site-split-board {
+    display: grid;
+    align-items: center;
+    padding: 5.5rem 4% 2rem;
+    background: var(--site-board);
+  }
+  .site-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-top: 2.25rem;
+  }
+  .site-actions [data-slot='button'] {
+    height: 3.25rem;
+    font-size: 1.125rem;
+  }
+  .site-account {
+    margin-top: 2rem;
+    min-height: 26rem;
+  }
+
+  /* ── A shared film ──────────────────────────────────────────────────── */
+
+  .sh-film {
+    --shape: 1.7778;
+    padding: 0.75rem var(--site-gutter) clamp(3rem, 6vw, 5rem);
+  }
+  .sh-film[data-shape='9:16'] {
+    --shape: 0.5625;
+  }
+  .sh-film[data-shape='1:1'] {
+    --shape: 1;
+  }
+  .sh-screen {
+    width: min(100%, calc(max(100svh - 16.5rem, 24rem) * var(--shape)));
+    aspect-ratio: var(--shape);
+  }
+  .sh-film video {
+    display: block;
+    background: var(--site-board);
+  }
+  .sh-waiting {
+    display: grid;
+    align-items: center;
+    overflow: clip;
+    background: var(--site-board);
+  }
+  .sh-text {
+    max-width: 46rem;
+    margin-top: 1.75rem;
+  }
+  .site .sh-text h1 {
+    font-size: clamp(2rem, 1.35rem + 2.2vw, 3.25rem);
+    overflow-wrap: anywhere;
+  }
+  .sh-text > p {
+    margin-top: 0.875rem;
+  }
+  .sh-text > .sh-facts {
+    color: var(--site-mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .sh-text [data-slot='callout'] {
+    margin-top: 1.5rem;
+  }
+  .sh-make {
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+    background: var(--site-board);
+  }
+  .sh-make > p {
+    max-width: 38em;
+    margin-block: 1rem 2rem;
+  }
+  /* A tall or square film leaves room beside it, so its title goes there. */
+  @media (min-width: 900px) {
+    .sh-film:not([data-shape='16:9']) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: 4vw;
+    }
+    .sh-film:not([data-shape='16:9']) .sh-screen {
+      width: calc(max(100svh - 11rem, 24rem) * var(--shape));
+      max-width: 60vw;
+    }
+  }
+
+  /* ── Small screens ──────────────────────────────────────────────────── */
+
+  @media (max-width: 1023px) {
+    .site-colophon {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 799px) {
+    .site-header {
+      gap: 1.25rem;
+      height: 4rem;
+    }
+    .site-menu {
+      display: inline-flex;
+    }
+    .site-nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem var(--site-gutter) 1.25rem;
+      border-bottom: 3px solid var(--site-ink);
+      background: #fff;
+    }
+    .site-nav[data-open] {
+      display: flex;
+    }
+    .site-nav a {
+      min-height: 3.25rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .site-prompt input {
+      font-size: 1.125rem;
+    }
+
+    .lp-hero {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      margin-top: 0;
+    }
+    .lp-hero-text {
+      padding: 1.75rem var(--site-gutter) 2.5rem;
+    }
+    .lp-hero-board {
+      aspect-ratio: 1 / 1.02;
+    }
+    .lp-hero-board svg {
+      left: 4%;
+      width: 104%;
+      height: 96%;
+    }
+
+    .lp-board {
+      --draw-text: 1.28;
+    }
+
+    /* On a phone every still is too small to share with a button. */
+    .site-film {
+      aspect-ratio: auto;
+    }
+    .site-film :is(img, video) {
+      height: auto;
+      aspect-ratio: var(--film-shape);
+    }
+    .site-film-play {
+      position: static;
+      justify-content: center;
+      width: 100%;
+      border-radius: 0;
+      background: var(--site-blue);
+      color: #fff;
+    }
+    .site-film-play:hover {
+      background: #1941b8;
+    }
+    .site .site-film-play:focus-visible {
+      outline-offset: -6px;
+    }
+    .lp-step[data-step='5'] .lp-board {
+      aspect-ratio: auto;
+    }
+
+    .lp-pairs-head {
+      display: none;
+    }
+    .lp-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lp-pair + .lp-pair {
+      margin-top: 2.5rem;
+    }
+    .lp-pair .lp-sheet {
+      padding-block: 1.5rem !important;
+    }
+    .lp-pair svg {
+      width: 2.5rem;
+      margin: 0.875rem 0 0.875rem 2rem;
+      rotate: 90deg;
+      stroke-width: 11;
+    }
+    .lp-pair blockquote {
+      padding: 0 1.25rem;
+    }
+
+    .lp-shapes {
+      flex-wrap: wrap;
+      gap: 2rem 1.125rem;
+    }
+    .lp-shapes li:first-child {
+      flex: 0 0 100%;
+    }
+    .lp-shapes li:nth-child(2) {
+      flex: 0 0 calc(36% - 0.5625rem);
+    }
+    .lp-shapes li:nth-child(3) {
+      flex: 0 0 calc(64% - 0.5625rem);
+    }
+
+    .lp-own {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lp-own-run pre {
+      font-size: 0.875rem;
+    }
+
+    .ex-index {
+      --gap: 1.125rem;
+      --h: calc((100vw - 2 * var(--site-gutter) - var(--gap)) / 3.5556);
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 1.5rem var(--gap);
+    }
+    .ex-index li {
+      flex: 0 0 calc(var(--ratio) * var(--h));
+    }
+    .ex-index li:is([data-shape='9:16'], [data-shape='1:1']) {
+      --h: calc((100vw - 2 * var(--site-gutter) - var(--gap)) / 1.96);
+    }
+    .ex-film .site-film-play,
+    .site-film[data-button='below'] .site-film-play {
+      margin: 0;
+    }
+    .ex-pair .ex-film,
+    .ex-stagger .ex-film {
+      padding-bottom: 3rem;
+    }
+    .ex-pair .ex-text,
+    .ex-stagger .ex-text {
+      padding-top: 2rem;
+    }
+
+    .site-split {
+      grid-template: auto 1fr / minmax(0, 1fr);
+      min-height: calc(100svh - 4rem);
+      margin-top: 0;
+    }
+    .site-split-text {
+      align-self: start;
+    }
+    .sh-waiting {
+      --draw-text: 1.28;
+    }
+    .site-split-text {
+      padding: 1.75rem var(--site-gutter) 3rem;
+    }
+    .site-split-board {
+      --draw-text: 1.2;
+      padding: 2rem 4%;
+    }
+    .site-split[data-board='wide-only'] .site-split-board {
+      display: none;
+    }
+
+    .site-signoff svg:nth-of-type(1) {
+      display: none;
+    }
+    .site-signoff svg:nth-of-type(2) {
+      display: block;
+    }
+    .site-signoff p {
+      right: 6cqw;
+      bottom: 16.5cqw;
+      font-size: 10cqw;
+    }
+    .site-colophon {
+      gap: 2rem 1.5rem;
+      margin-top: 1rem;
+    }
+  }
+
+  /* ── Motion ─────────────────────────────────────────────────────────── */
+  /* The dash is a hair longer than the stroke so round caps cannot leave a dot. */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-drawing[data-motion='play'] {
+      --draw-time: 5.2s;
+      --span: calc(var(--b) - var(--a));
+    }
+    .site-drawing[data-motion='play'] :is(path, text)[style] {
+      animation: site-ink calc((var(--b) - var(--a)) * var(--draw-time)) linear
+        calc(var(--draw-delay, 0.3s) + var(--a) * var(--draw-time)) both;
+      stroke-dasharray: 1 2;
+    }
+    .site-drawing[data-motion='play'] text[style] {
+      animation-name: site-write;
+    }
+    .site-drawing[data-motion='play'] .site-pen {
+      animation:
+        var(--pen) var(--draw-time) linear var(--draw-delay, 0.3s) both,
+        site-pen-down var(--draw-time) linear var(--draw-delay, 0.3s);
+    }
+    .site-redraw {
+      display: block;
+    }
+    /* One pen works along the row. */
+    .ex-index .site-drawing[data-motion='play'] {
+      --draw-time: 1s;
+      --draw-delay: calc(0.3s + var(--i) * 0.95s);
+    }
+    .site-split .site-drawing[data-motion='play'] {
+      --draw-time: 3.2s;
+    }
+
+    @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+      .site-drawing[data-motion='scroll'] :is(path, text)[style] {
+        stroke-dasharray: 1 2;
+        animation: site-ink linear both;
+        animation-timeline: var(--draw-timeline, view());
+        animation-range-start: var(--draw-phase) calc(var(--from) + var(--a) * var(--span));
+        animation-range-end: var(--draw-phase) calc(var(--from) + var(--b) * var(--span));
+      }
+      .site-drawing[data-motion='scroll'] text[style] {
+        animation-name: site-write;
+      }
+      .site-drawing[data-motion='scroll'] .site-pen {
+        animation:
+          var(--pen) linear both,
+          site-pen-down linear;
+        animation-timeline: var(--draw-timeline);
+        animation-range-start: var(--draw-phase) var(--from);
+        animation-range-end: var(--draw-phase) calc(var(--from) + var(--span));
+      }
+
+      .lp-cue-scroll {
+        display: inline;
+      }
+      .lp-cue-still {
+        display: none;
+      }
+
+      .site-signoff {
+        view-timeline: --signoff block;
+        --draw-timeline: --signoff;
+        --draw-phase: entry;
+        --from: 12%;
+        --span: 92%;
+      }
+
+      /* Stacked: each board is drawn as it crosses the screen. */
+      .lp-board {
+        view-timeline: --board block;
+        --draw-timeline: --board;
+        --draw-phase: cover;
+        --from: 18%;
+        --span: 36%;
+      }
+
+      /*
+       * Pinned: the boards share one 16:9 stage. `--run` is the whole section, and the
+       * percentages below are shares of the time it fills the screen, so this table is
+       * the script. Five steps of 72vh make the pin a little under three screens.
+       */
+      @media (min-width: 1024px) and (min-height: 560px) {
+        .lp-run {
+          --stage-w: min(64vw, calc((100vh - 5rem) * 16 / 9));
+          --stage-h: calc(var(--stage-w) * 9 / 16);
+          view-timeline: --run block;
+          grid-template-columns: minmax(0, 1fr) var(--stage-w);
+          gap: 0 4vw;
+          padding-block: 2rem 0;
+          margin-bottom: 14vh;
+        }
+        .lp-step {
+          display: contents;
+        }
+        .lp-step-text {
+          grid-column: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          min-height: 72vh;
+          max-width: 31rem;
+          padding-right: 0;
+          animation: site-attend linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+        .lp-stage,
+        .lp-board {
+          grid-area: 1 / 2 / 6 / 3;
+          position: sticky;
+          top: calc((100vh - var(--stage-h)) / 2);
+          display: block;
+          align-self: start;
+          width: var(--stage-w);
+          height: var(--stage-h);
+          margin: 0;
+          aspect-ratio: auto;
+        }
+        .lp-stage {
+          background: var(--site-board);
+        }
+        .lp-board {
+          view-timeline: none;
+          background: none;
+          --draw-timeline: --run;
+          --draw-phase: contain;
+        }
+        .lp-held {
+          display: none;
+        }
+
+        .lp-step[data-step='1'] .lp-board {
+          --from: -20%;
+          --span: 25%;
+        }
+        .lp-step[data-step='2'] .lp-board {
+          --from: 11%;
+          --span: 15%;
+        }
+        .lp-step[data-step='3'] .lp-board {
+          --from: 34%;
+          --span: 20%;
+        }
+        .lp-step[data-step='4'] .lp-board {
+          --from: 63%;
+          --span: 20%;
+        }
+
+        /* The camera pans along one long board. */
+        .lp-step .lp-board > svg {
+          animation:
+            site-pan-in linear both,
+            site-pan-out linear both;
+          animation-timeline: --run;
+          animation-range:
+            contain var(--in) contain calc(var(--in) + 5.5%),
+            contain var(--out) contain calc(var(--out) + 5.5%);
+        }
+        .lp-step[data-step='1'] .lp-board > svg {
+          --in: -40%;
+          --out: 7%;
+        }
+        .lp-step[data-step='2'] .lp-board > svg {
+          --in: 7%;
+          --out: 58%;
+        }
+        .lp-step[data-step='3'] .lp-board > svg {
+          --in: 7%;
+          --out: 58%;
+        }
+        .lp-step[data-step='4'] .lp-board > svg {
+          --in: 58%;
+          --out: 200%;
+        }
+
+        /* The drawing becomes the film. */
+        .lp-step[data-step='5'] .lp-board {
+          animation: site-reveal linear both;
+          animation-timeline: --run;
+          animation-range: contain 86% contain 97%;
+        }
+        .lp-step[data-step='5']
+          .lp-board:is(:focus-within, :has([data-state='playing']), :has([data-state='failed'])) {
+          animation: none;
+        }
+      }
+    }
+  }
+}
+
+@keyframes site-ink {
+  from {
+    stroke-dashoffset: 1.02;
+    fill-opacity: 0;
+  }
+  92% {
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+@keyframes site-write {
+  from {
+    clip-path: inset(-20% 100% -30% 0);
+  }
+  to {
+    clip-path: inset(-20% -2% -30% 0);
+  }
+}
+@keyframes site-pen-down {
+  from,
+  99% {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes site-attend {
+  from,
+  28% {
+    color: var(--site-mute);
+  }
+  42%,
+  62% {
+    color: var(--site-ink);
+  }
+  76%,
+  to {
+    color: var(--site-mute);
+  }
+}
+@keyframes site-pan-in {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes site-pan-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes site-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
