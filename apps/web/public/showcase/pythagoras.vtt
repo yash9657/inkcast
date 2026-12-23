@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.660
+Take any triangle with a right angle.
+
+2
+00:00:03.360 --> 00:00:07.960
+Call the short sides a and b,
+and the long side c.
+
+3
+00:00:09.356 --> 00:00:12.976
+Set four copies of it inside a big square.
+
+4
+00:00:13.576 --> 00:00:15.936
+They leave a tilted square in the middle.
+
+5
+00:00:16.596 --> 00:00:21.056
+Every side of it is c,
+so its area is c squared.
+
+6
+00:00:22.160 --> 00:00:24.020
+Now slide the triangles.
+
+7
+00:00:25.080 --> 00:00:28.500
+Nothing is added,
+and nothing is taken away.
+
+8
+00:00:29.245 --> 00:00:32.005
+The empty space is now two squares.
+
+9
+00:00:32.685 --> 00:00:36.505
+One has side a. The other has side b.
+
+10
+00:00:38.267 --> 00:00:41.427
+Same big square, same four triangles,
+
+11
+00:00:42.007 --> 00:00:44.447
+so the empty space has to match.
+
+12
+00:00:45.207 --> 00:00:48.807
+a squared plus b squared equals c squared.
+
+13
+00:00:50.112 --> 00:00:55.772
+Try it with three and four.
+Nine plus sixteen is twenty five.
+
+14
+00:00:55.852 --> 00:00:58.252
+And twenty five is five squared.

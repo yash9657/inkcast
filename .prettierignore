@@ -32,3 +32,6 @@ assets/fonts/*.ttf
 assets/fonts/*.otf
 assets/fonts/*.woff
 assets/fonts/*.woff2
+
+# Written by packages/render/scripts/export-site-drawings.mts, one line per board
+apps/web/components/site/drawings/

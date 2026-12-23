@@ -1,0 +1,133 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.840
+You are on a hillside in thick fog.
+
+2
+00:00:03.380 --> 00:00:04.740
+You want the valley floor.
+
+3
+00:00:05.320 --> 00:00:07.980
+You cannot see it, and you have no map.
+
+4
+00:00:08.520 --> 00:00:12.200
+So what do you do?
+You feel the ground with one foot.
+
+5
+00:00:12.800 --> 00:00:15.840
+It drops away to the right,
+so you step right.
+
+6
+00:00:16.460 --> 00:00:18.940
+Then you feel again, and step again.
+
+7
+00:00:19.830 --> 00:00:22.270
+That hill is really a graph.
+
+8
+00:00:22.890 --> 00:00:26.450
+Height is just a number that
+depends on where you stand.
+
+9
+00:00:27.473 --> 00:00:29.933
+A learning machine has no hill.
+
+10
+00:00:30.433 --> 00:00:35.473
+It has a number for how wrong it is.
+That number is called the loss.
+
+11
+00:00:36.213 --> 00:00:40.733
+Change a setting, and the loss
+rises and falls like ground.
+
+12
+00:00:41.538 --> 00:00:43.978
+Lay a straight edge on the curve.
+
+13
+00:00:44.698 --> 00:00:47.698
+It tilts up to the right,
+so right is uphill.
+
+14
+00:00:48.338 --> 00:00:54.058
+You want down, so go the other way.
+That is the minus sign in the formula.
+
+15
+00:00:55.133 --> 00:00:59.433
+How far should one step go?
+Too small, and you crawl.
+
+16
+00:01:00.053 --> 00:01:02.833
+Too large, and you leap
+right over the bottom.
+
+17
+00:01:03.653 --> 00:01:05.853
+About right, and you settle quickly.
+
+18
+00:01:06.613 --> 00:01:08.933
+That size is the learning rate.
+
+19
+00:01:09.733 --> 00:01:14.753
+Try it. You are at three,
+and the slope there is four.
+
+20
+00:01:14.833 --> 00:01:17.973
+Scale it by nought point one,
+and step back.
+
+21
+00:01:18.053 --> 00:01:23.013
+Three minus nought point
+four is two point six.
+
+22
+00:01:23.093 --> 00:01:27.553
+Do it again, and the step is smaller,
+because the ground is flatter.
+
+23
+00:01:28.668 --> 00:01:29.708
+One warning.
+
+24
+00:01:30.448 --> 00:01:32.808
+This does not find the best answer.
+
+25
+00:01:33.448 --> 00:01:37.388
+It finds the bottom of
+whichever dip it started in.
+
+26
+00:01:38.048 --> 00:01:41.388
+The deeper valley on the
+left never gets visited.
+
+27
+00:01:42.508 --> 00:01:44.268
+You cannot see the valley.
+
+28
+00:01:44.808 --> 00:01:48.708
+But the ground has a slope,
+and the slope points uphill.
+
+29
+00:01:49.388 --> 00:01:52.348
+So step the other way, a little at a time.

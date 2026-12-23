@@ -34,20 +34,16 @@ export function repoPath(path: string): string | null {
 export type NavLink = { href: string; label: string };
 
 /**
- * In-page sections, in document order. Used by the header and the footer.
- *
- * Three, not five. `PLAN-LAUNCH.md` C5 specifies the nav as
- * `How it works · Examples · FAQ`, and the reason to obey that literally is not
- * deference: a nav row has to survive 360px, and at 360px the fourth link is
- * what pushes the CTA into the menu. Cost and Features are still on the page and
- * still reachable by scrolling — they are simply not worth a slot in a row whose
- * job is to get somebody to the studio.
+ * The public site's own links, for the header and the footer. Rooted at `/` so they
+ * work from every public page. Keep it to four or fewer: beside the wordmark and
+ * "Open studio", that is what fits a tablet.
  */
 export const sectionLinks: readonly NavLink[] = [
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#examples', label: 'Examples' },
-  { href: '#faq', label: 'FAQ' },
-] as const;
+  { href: '/#lesson', label: 'The lesson' },
+  { href: '/examples', label: 'Examples' },
+  { href: '/#formats', label: 'Formats' },
+  { href: '/#self-host', label: 'Run it yourself' },
+];
 
 /* ------------------------------------------------------- the zero-friction hook */
 

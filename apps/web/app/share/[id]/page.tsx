@@ -1,23 +1,26 @@
-import { Logo } from '@/components/marketing/logo';
 import { cache } from 'react';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
+import { Drawing, PromptBox, SiteShell } from '@/components/site';
+import broken from '@/components/site/drawings/broken.json';
+import unfinished from '@/components/site/drawings/unfinished.json';
 import { Callout } from '@/components/ui/callout';
 import { mediaUrl, parseProjectDetail, projectPath, videoUrl, type ProjectDetail } from '@/lib/api';
-import { aspectRatio, clock } from '@/components/studio/format';
+import { clock } from '@/components/studio/format';
 import { isMeasured, totalDuration } from '@/components/studio/board';
 
 /**
  * The public page for one finished explainer.
  *
- * No app chrome, no auth, no client JavaScript for playback: a native `<video>`
+ * The public site's chrome, no auth, no client JavaScript for playback: a native `<video>`
  * with controls, a title, and a way back to the tool. It is a server component
  * so the title and the video are in the HTML — which is the whole point, since a
  * page a crawler cannot see is a page nobody can share.
  */
+
+export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light' };
 
 /** Output pixel dimensions, mirroring `frameSize()` in @inkcast/core. */
 function frameFor(aspect: string): { width: number; height: number } {
@@ -112,60 +115,45 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   const measured = storyboard ? isMeasured(storyboard) : false;
   const duration =
     project.durationSec ?? (storyboard && measured ? totalDuration(storyboard) : undefined);
+  const facts = [
+    duration ? clock(duration) : null,
+    storyboard ? `${storyboard.scenes.length} scenes` : null,
+    project.grounding === 'document' ? 'taught from a source document' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
-  const frameWidth = aspect === '9:16' ? 'max-w-sm' : aspect === '1:1' ? 'max-w-xl' : 'max-w-4xl';
+  // `status` is already public. A film that failed is not on its way, so it
+  // does not get the "check back" message.
+  const failed = project.status === 'failed';
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <header className="container-page flex h-(--header-height) items-center justify-between">
-        <Link href="/" className="focus-ring rounded-md" aria-label="Inkcast home">
-          <Logo size={26} />
-        </Link>
-        <Link
-          href="/studio"
-          className="focus-ring inline-flex h-9 items-center rounded-pill border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:border-input"
-        >
-          Create your own
-        </Link>
-      </header>
-
-      <main id="main" className="container-page flex flex-1 flex-col items-center py-8 sm:py-14">
-        <div className={`flex w-full flex-col gap-6 ${frameWidth}`}>
-          {src ? (
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              src={src}
-              poster={poster}
-              aria-label={project.title}
-              className="w-full rounded-xl border border-border-subtle bg-paper shadow-overlay"
-              style={{ aspectRatio: aspectRatio(aspect) }}
-            />
-          ) : (
-            <div
-              className="dot-grid flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-input bg-paper p-8 text-center text-ink"
-              style={{ aspectRatio: aspectRatio(aspect) }}
-            >
-              <p className="font-hand text-xl">Still being drawn…</p>
-              <p className="max-w-sm text-sm opacity-70">
-                This video isn’t finished yet. Check back in a few minutes.
-              </p>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <h1 className="display-md">{project.title}</h1>
-            <p className="tabular text-sm text-muted-foreground">
-              {[
-                duration ? clock(duration) : null,
-                storyboard ? `${storyboard.scenes.length} scenes` : null,
-                project.grounding === 'document' ? 'Taught from a source document' : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
+    <SiteShell>
+      <article className="sh-film" data-shape={aspect}>
+        {src ? (
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            src={src}
+            poster={poster}
+            aria-label={project.title}
+            className="sh-screen"
+          />
+        ) : (
+          <div className="sh-screen sh-waiting">
+            <Drawing board={failed ? broken : unfinished} name="waiting" weight={1.3} />
           </div>
+        )}
+
+        <div className="sh-text">
+          <h1>{project.title}</h1>
+          {src ? null : failed ? (
+            <p>This film did not finish, so there is nothing to watch.</p>
+          ) : (
+            <p>This film is still being drawn. Check back in a few minutes.</p>
+          )}
+          {facts ? <p className="sh-facts">{facts}</p> : null}
           {/* What the facts in this film rest on (plan 5.1; audit S0-a). This is the
               surface the honesty is most for: a stranger arriving at a shared link has no
               other way to tell a film built from a document somebody supplied from one
@@ -173,33 +161,23 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
               way. Absent renders nothing — a film cast before the pipeline recorded this
               has no answer, and `parametric` is not the honest default for it. */}
           {project.grounding === 'parametric' ? (
-            <Callout tone="warning">
+            <Callout tone="warning" className="text-base">
               Made from an AI model’s own knowledge, not a source document. Double-check the facts.
             </Callout>
           ) : null}
         </div>
-      </main>
+      </article>
 
-      {/* "Run it yourself" rather than "runs locally": this is the most-shared surface
-          the project has, and the film a stranger is watching did not run locally. */}
-      <footer className="container-page flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle py-6 text-sm text-muted-foreground">
+      <section className="sh-make site-gutter" aria-labelledby="make-title">
+        <h2 id="make-title" className="site-heading">
+          Made with Inkcast. Ask it something else.
+        </h2>
         <p>
-          Made with{' '}
-          <Link
-            href="/"
-            className="focus-ring rounded-xs font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
-          >
-            Inkcast
-          </Link>
-          , open-source hand-drawn explainer videos.
+          Give it a question, your notes, a PDF or a link. It writes a lesson, draws it and narrates
+          it as a video. It is open source.
         </p>
-        <Link
-          href="/studio"
-          className="focus-ring rounded-xs font-medium text-foreground hover:underline"
-        >
-          Make one from your own question →
-        </Link>
-      </footer>
-    </div>
+        <PromptBox id="topic" />
+      </section>
+    </SiteShell>
   );
 }

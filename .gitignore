@@ -22,6 +22,12 @@ out/
 *.mp4
 # The approved public landing-page film ships with the site.
 !/apps/web/public/showcase/gps-v4.mp4
+# The other five films on the public /examples page.
+!/apps/web/public/showcase/gradient-descent.mp4
+!/apps/web/public/showcase/hash-map.mp4
+!/apps/web/public/showcase/longitude.mp4
+!/apps/web/public/showcase/moon-phases.mp4
+!/apps/web/public/showcase/pythagoras.mp4
 *.wav
 *.webm
 !assets/**/*.wav
